@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block titre %}Recettes · HungerGO{% endblock %}
+{% block contenu %}
+<div class="entete-ligne">
+  <h1>Recettes</h1>
+  <a class="bouton" href="/recettes/nouvelle">+ Ajouter</a>
+</div>
+<nav class="filtres">
+  <a href="/recettes" class="{{ 'actif' if not repas_actif }}">Toutes</a>
+  {% for cle, nom in noms_repas.items() %}
+  <a href="/recettes?repas={{ cle }}" class="{{ 'actif' if repas_actif == cle }}">{{ nom }}</a>
+  {% endfor %}
+</nav>
+{% if repas_actif and besoins %}
+<p class="sous-titre">Objectif pour ce repas : {{ besoins.par_repas[repas_actif].calories }} kcal</p>
+{% endif %}
+<div class="liste">
+  {% for r in recettes %}
+  {% set ok = (not profil) or r.compatible(profil.regime, profil.liste_exclusions()) %}
+  <a class="carte recette {{ '' if ok else 'grise' }}" href="/recettes/{{ r.id }}">
+    <div>
+      <h3>{{ r.nom }}</h3>
+      <p class="petit">{{ r.nom_repas }} · {{ r.temps }} min
+        {% if r.vegane %} · <span class="tag">vegan</span>{% elif r.vegetarienne %} · <span class="tag">végétarien</span>{% endif %}
+        {% if not ok %} · <span class="tag alerte">hors de ton régime</span>{% endif %}
+      </p>
+    </div>
+    <div class="valeurs">
+      <strong>{{ r.kcal|round|int }} kcal</strong>
+      <span class="petit">P {{ r.proteines|round|int }} · G {{ r.glucides|round|int }} · L {{ r.lipides|round|int }}</span>
+    </div>
+  </a>
+  {% else %}
+  <p>Aucune recette pour l'instant.</p>
+  {% endfor %}
+</div>
+{% endblock %}

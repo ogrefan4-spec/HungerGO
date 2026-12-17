@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titre %}HungerGO{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <a class="logo" href="/">Hunger<span>GO</span></a>
+    <nav>
+      <a href="/">Mes besoins</a>
+      <a href="/recettes">Recettes</a>
+      <a href="/profil">Profil</a>
+    </nav>
+  </header>
+  <main>{% block contenu %}{% endblock %}</main>
+</body>
+</html>

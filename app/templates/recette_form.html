@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titre %}Nouvelle recette · HungerGO{% endblock %}
+{% block contenu %}
+<h1>Nouvelle recette</h1>
+<p class="sous-titre">Quantités pour 1 portion. Les calories sont calculées automatiquement.</p>
+{% if erreurs %}<div class="erreurs">{% for e in erreurs %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+<form method="post" class="carte formulaire">
+  <label>Nom<input type="text" name="nom" required></label>
+  <div class="grille2">
+    <label>Repas
+      <select name="repas">{% for cle, nom in noms_repas.items() %}<option value="{{ cle }}">{{ nom }}</option>{% endfor %}</select>
+    </label>
+    <label>Temps (min)<input type="number" name="temps" min="0" value="15"></label>
+  </div>
+  <fieldset>
+    <legend>Ingrédients</legend>
+    <datalist id="liste-ingredients">{% for i in ingredients %}<option value="{{ i }}">{% endfor %}</datalist>
+    <div id="lignes">
+      {% for _ in range(3) %}
+      <div class="ligne-ing">
+        <input type="text" name="ingredient" list="liste-ingredients" placeholder="Ingrédient">
+        <input type="number" name="grammes" min="0" step="1" placeholder="g">
+      </div>
+      {% endfor %}
+    </div>
+    <button type="button" class="secondaire" onclick="ajouterLigne()">+ Ingrédient</button>
+  </fieldset>
+  <label>Étapes <small>(une par ligne)</small><textarea name="etapes" rows="4"></textarea></label>
+  <button type="submit">Enregistrer</button>
+</form>
+<script>
+function ajouterLigne() {
+  const l = document.querySelector('.ligne-ing').cloneNode(true);
+  l.querySelectorAll('input').forEach(i => i.value = '');
+  document.getElementById('lignes').appendChild(l);
+}
+</script>
+{% endblock %}

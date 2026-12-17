@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block titre %}Mon profil · HungerGO{% endblock %}
+{% block contenu %}
+<h1>Mon profil</h1>
+<p class="sous-titre">Ces informations servent à calculer tes besoins en calories et en nutriments.</p>
+{% if erreurs %}<div class="erreurs">{% for e in erreurs %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+<form method="post" class="carte formulaire">
+  <fieldset class="choix">
+    <legend>Sexe</legend>
+    <label><input type="radio" name="sexe" value="homme" required {% if profil and profil.sexe == 'homme' %}checked{% endif %}> Homme</label>
+    <label><input type="radio" name="sexe" value="femme" {% if profil and profil.sexe == 'femme' %}checked{% endif %}> Femme</label>
+  </fieldset>
+  <div class="grille3">
+    <label>Âge (ans)<input type="number" name="age" min="15" max="100" required value="{{ profil.age if profil else '' }}"></label>
+    <label>Poids (kg)<input type="number" name="poids" min="30" max="300" step="0.1" required value="{{ profil.poids if profil else '' }}"></label>
+    <label>Taille (cm)<input type="number" name="taille" min="120" max="230" required value="{{ profil.taille|int if profil else '' }}"></label>
+  </div>
+  <label>Activité physique
+    <select name="activite">
+      {% for cle, (facteur, libelle) in activites.items() %}
+      <option value="{{ cle }}" {% if (profil and profil.activite == cle) or (not profil and cle == 'leger') %}selected{% endif %}>{{ libelle }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Objectif
+    <select name="objectif">
+      {% for cle, (_a, _p, libelle) in objectifs.items() %}
+      <option value="{{ cle }}" {% if (profil and profil.objectif == cle) or (not profil and cle == 'maintien') %}selected{% endif %}>{{ libelle }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Régime alimentaire
+    <select name="regime">
+      {% for cle, libelle in regimes.items() %}
+      <option value="{{ cle }}" {% if profil and profil.regime == cle %}selected{% endif %}>{{ libelle }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Aliments à éviter <small>(séparés par des virgules, ex. : saumon, noix)</small>
+    <input type="text" name="exclusions" value="{{ profil.exclusions if profil else '' }}">
+  </label>
+  <button type="submit">Calculer mes besoins</button>
+</form>
+{% endblock %}

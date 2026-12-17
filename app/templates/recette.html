@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block titre %}{{ r.nom }} · HungerGO{% endblock %}
+{% block contenu %}
+<a class="retour" href="/recettes?repas={{ r.repas }}">← {{ r.nom_repas }}</a>
+<h1>{{ r.nom }}</h1>
+<p class="sous-titre">{{ r.nom_repas }} · {{ r.temps }} min · 1 portion</p>
+
+<section class="carte principal">
+  <div class="gros-chiffre">{{ r.kcal|round|int }}<span>kcal</span></div>
+  <div class="macros">
+    <div><strong>{{ r.proteines|round|int }} g</strong><span>Protéines</span></div>
+    <div><strong>{{ r.glucides|round|int }} g</strong><span>Glucides</span></div>
+    <div><strong>{{ r.lipides|round|int }} g</strong><span>Lipides</span></div>
+    <div><strong>{{ r.fibres|round|int }} g</strong><span>Fibres</span></div>
+  </div>
+  {% if besoins %}
+  {% set cible = besoins.par_repas[r.repas].calories %}
+  <p class="petit">Ton objectif pour ce repas : {{ cible }} kcal ({{ ((r.kcal / cible) * 100)|round|int }} % atteint avec cette recette)</p>
+  {% endif %}
+</section>
+
+<div class="grille2">
+  <section class="carte">
+    <h2>Ingrédients</h2>
+    <ul>{% for l in r.lignes %}<li>{{ l.grammes|round|int }} g de {{ l.nom }}</li>{% endfor %}</ul>
+  </section>
+  <section class="carte">
+    <h2>Préparation</h2>
+    <ol>{% for e in r.etapes %}<li>{{ e }}</li>{% endfor %}</ol>
+  </section>
+</div>
+{% endblock %}
