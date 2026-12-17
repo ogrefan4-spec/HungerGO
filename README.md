@@ -42,7 +42,18 @@ Ce sont des estimations, pas un avis médical.
 
 ## Données
 
-- `data/ingredients.csv` : valeurs nutritionnelles pour 100 g. **Ce sont pour l'instant des valeurs approchées**, à remplacer par celles de la table Ciqual de l'ANSES (import prévu).
+- `data/ingredients.csv` : valeurs nutritionnelles pour 100 g des ingrédients de l'appli, issues de la **table Ciqual 2025 de l'ANSES** (colonne `source` = code Ciqual).
+- `data/ciqual_2025.csv` : extrait de toute la table Ciqual 2025 (3 484 aliments) avec les valeurs utiles à l'appli.
+- `data/correspondance_ciqual.csv` : quel aliment Ciqual correspond à quel ingrédient de l'appli.
+
+Pour mettre à jour à partir d'une nouvelle version de Ciqual (fichier .xlsx téléchargé sur https://ciqual.anses.fr, rubrique Téléchargement) :
+
+```bash
+pip install openpyxl
+python scripts/import_ciqual.py Table_Ciqual_2025_FR_2025_11_03.xlsx
+```
+
+Source des données nutritionnelles : ANSES, Table de composition nutritionnelle des aliments Ciqual 2025, Licence Ouverte / Etalab.
 - `data/recettes.json` : recettes de départ (quantités pour 1 portion). On peut en ajouter depuis l'appli (page Recettes, bouton « + Ajouter »).
 
 ## Structure

@@ -32,13 +32,21 @@ def test_regime_grise_recettes_incompatibles(client):
     assert "hors de ton régime" in r.text  # saumon, cabillaud...
 
 
+def kcal(nom):
+    import csv
+    from app.db import DATA_DIR
+    with open(DATA_DIR / "ingredients.csv", encoding="utf-8") as f:
+        return next(float(l["kcal"]) for l in csv.DictReader(f) if l["nom"] == nom)
+
+
 def test_valeurs_recette():
     from app import db, recettes
     conn = db.connect(":memory:")
     db.init_db(conn)
     r = next(x for x in recettes.lister(conn) if x.nom == "Porridge banane et amandes")
     # 60g avoine + 200g lait + 100g banane + 15g amandes
-    attendu = 372 * .6 + 46 * 2 + 90 + 634 * .15
+    attendu = (kcal("Flocons d'avoine") * .6 + kcal("Lait demi-écrémé") * 2
+               + kcal("Banane") + kcal("Amandes") * .15)
     assert abs(r.kcal - attendu) < 1
     assert r.vegetarienne and not r.vegane
 
@@ -49,7 +57,7 @@ def test_creer_recette(client):
         "ingredient": ["Pomme", "Amandes"], "grammes": ["100", "20"], "etapes": "Manger",
     })
     assert r.status_code == 200 and "Test" in r.text
-    assert str(round(54 + 634 * .2)) in r.text
+    assert f"{round(kcal('Pomme') + kcal('Amandes') * .2)}<span>kcal" in r.text
 
 
 def test_creer_recette_ingredient_inconnu(client):

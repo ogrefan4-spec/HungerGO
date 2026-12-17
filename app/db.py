@@ -57,8 +57,8 @@ def connect(path: Path | str | None = None) -> sqlite3.Connection:
 
 def init_db(conn: sqlite3.Connection) -> None:
     conn.executescript(SCHEMA)
-    if conn.execute("SELECT COUNT(*) FROM ingredients").fetchone()[0] == 0:
-        charger_ingredients(conn, DATA_DIR / "ingredients.csv")
+    # Toujours resynchroniser : les valeurs nutritionnelles du CSV font foi.
+    charger_ingredients(conn, DATA_DIR / "ingredients.csv")
     if conn.execute("SELECT COUNT(*) FROM recettes").fetchone()[0] == 0:
         charger_recettes(conn, DATA_DIR / "recettes.json")
     conn.commit()
