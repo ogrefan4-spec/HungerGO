@@ -7,7 +7,7 @@ Application web qui calcule tes besoins nutritionnels et te propose chaque matin
 | Étape | Contenu | État |
 |---|---|---|
 | 1 | Profil, calcul des besoins, base de recettes | ✅ fait |
-| 2 | Menu du jour automatique + liste de courses (stock du frigo saisi à la main) | à venir |
+| 2 | Menu du jour automatique + liste de courses (stock du frigo saisi à la main) | ✅ fait |
 | 3 | Notification du matin sur le téléphone (PWA), hébergement sur Raspberry Pi | à venir |
 | 4 | Caméra dans le frigo qui détecte les aliments | à venir |
 
@@ -39,6 +39,25 @@ python -m pytest
 - **Répartition** : petit-déjeuner 25 %, déjeuner 35 %, collation 10 %, dîner 30 %.
 
 Ce sont des estimations, pas un avis médical.
+
+## Menu du jour
+
+Chaque jour, l'appli choisit un petit-déjeuner, un déjeuner, une collation et un dîner :
+
+1. elle garde les recettes compatibles avec ton régime et tes aliments à éviter ;
+2. elle ajuste chaque portion (x0,5 à x2) pour approcher les calories prévues pour ce repas ;
+3. elle teste toutes les combinaisons et garde celle qui colle le mieux à ta journée (calories, puis protéines, glucides, lipides), puis affine les portions ;
+4. elle évite les recettes servies les 2 jours précédents et préfère ce qu'il y a déjà dans le frigo.
+
+Le menu est enregistré pour la journée. Boutons disponibles :
+
+- **Autre menu** : en propose un différent.
+- **Avec ce que j'ai** : uniquement des recettes faisables avec le contenu du frigo (page Frigo).
+- **J'ai cuisiné ce menu** : retire les ingrédients utilisés du frigo.
+
+La **liste de courses** additionne les ingrédients des menus des 1, 3 ou 7 prochains jours, enlève ce qui est déjà dans le frigo et range le tout par rayon. Le bouton « J'ai acheté » ajoute les articles cochés au frigo.
+
+L'API `GET /api/menu` renvoie le menu du jour en JSON (utilisée pour la notification du matin à l'étape 3).
 
 ## Données
 

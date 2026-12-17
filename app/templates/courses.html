@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block titre %}Liste de courses · HungerGO{% endblock %}
+{% block contenu %}
+<h1>Liste de courses</h1>
+<nav class="filtres">
+  {% for n, libelle in [(1, "Aujourd'hui"), (3, "3 jours"), (7, "7 jours")] %}
+  <a href="/courses?jours={{ n }}&jour={{ debut }}" class="{{ 'actif' if jours == n }}">{{ libelle }}</a>
+  {% endfor %}
+</nav>
+<p class="sous-titre">Pour {{ menus|length }} menu{{ 's' if menus|length > 1 }}, ce que tu as déjà dans le frigo est déduit.</p>
+
+{% if rayons %}
+<form method="post" action="/courses/achete">
+  {% for rayon, items in rayons.items() %}
+  <section class="carte">
+    <h3 class="rayon">{{ rayon }}</h3>
+    {% for it in items %}
+    <label class="ligne-course">
+      <input type="checkbox" name="achat_{{ it.ingredient_id }}" value="{{ it.grammes }}" checked>
+      <span>{{ it.nom }}</span><strong>{{ it.grammes|int }} g</strong>
+    </label>
+    {% endfor %}
+  </section>
+  {% endfor %}
+  <button type="submit">J'ai acheté les articles cochés (ajouter au frigo)</button>
+</form>
+{% else %}
+<div class="carte"><p>Rien à acheter : tu as tout ce qu'il faut. 🎉</p></div>
+{% endif %}
+
+<details class="carte">
+  <summary>Menus pris en compte</summary>
+  <ul>{% for m in menus %}<li><a href="/?jour={{ m.jour }}">{{ m.jour }}</a> : {{ m.plats|map(attribute='recette.nom')|join(', ') }}{% if m.cuisine %} (déjà cuisiné){% endif %}</li>{% endfor %}</ul>
+</details>
+{% endblock %}

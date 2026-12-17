@@ -38,6 +38,17 @@ CREATE TABLE IF NOT EXISTS recettes (
     temps INTEGER NOT NULL DEFAULT 0,
     etapes TEXT NOT NULL DEFAULT '[]'
 );
+CREATE TABLE IF NOT EXISTS stock (
+    ingredient_id INTEGER PRIMARY KEY REFERENCES ingredients(id),
+    grammes REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS menus (
+    jour TEXT PRIMARY KEY,           -- date ISO, ex. 2026-12-17
+    mode TEXT NOT NULL,              -- 'normal' ou 'frigo'
+    contenu TEXT NOT NULL,           -- JSON : [{"repas", "recette_id", "facteur"}]
+    version INTEGER NOT NULL DEFAULT 0,
+    cuisine INTEGER NOT NULL DEFAULT 0
+);
 CREATE TABLE IF NOT EXISTS recette_ingredients (
     recette_id INTEGER NOT NULL REFERENCES recettes(id) ON DELETE CASCADE,
     ingredient_id INTEGER NOT NULL REFERENCES ingredients(id),
@@ -59,8 +70,8 @@ def init_db(conn: sqlite3.Connection) -> None:
     conn.executescript(SCHEMA)
     # Toujours resynchroniser : les valeurs nutritionnelles du CSV font foi.
     charger_ingredients(conn, DATA_DIR / "ingredients.csv")
-    if conn.execute("SELECT COUNT(*) FROM recettes").fetchone()[0] == 0:
-        charger_recettes(conn, DATA_DIR / "recettes.json")
+    # Ajoute les recettes de départ manquantes (sans toucher à celles déjà en base)
+    charger_recettes(conn, DATA_DIR / "recettes.json")
     conn.commit()
 
 
@@ -84,9 +95,14 @@ def charger_ingredients(conn: sqlite3.Connection, chemin: Path, source: str = "a
 def charger_recettes(conn: sqlite3.Connection, chemin: Path) -> int:
     with open(chemin, encoding="utf-8") as f:
         recettes = json.load(f)
+    existantes = {row["nom"] for row in conn.execute("SELECT nom FROM recettes")}
+    n = 0
     for r in recettes:
+        if r["nom"] in existantes:
+            continue
         ajouter_recette(conn, r["nom"], r["repas"], r.get("temps", 0), r["ingredients"], r.get("etapes", []))
-    return len(recettes)
+        n += 1
+    return n
 
 
 def ajouter_recette(conn, nom: str, repas: str, temps: int, ingredients: dict[str, float], etapes: list[str]) -> int:

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block titre %}Menu du jour · HungerGO{% endblock %}
+{% block contenu %}
+{% set jours_fr = ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'] %}
+{% set mois_fr = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'] %}
+<div class="entete-ligne">
+  <a class="nav-jour" href="/?jour={{ veille }}" aria-label="Jour précédent">‹</a>
+  <div class="centre">
+    <h1>{% if jour == aujourdhui %}Menu du jour{% else %}Menu du {{ jours_fr[jour.weekday()] }}{% endif %}</h1>
+    <p class="sous-titre">{{ jours_fr[jour.weekday()]|capitalize }} {{ jour.day }} {{ mois_fr[jour.month - 1] }}
+      {% if menu.mode == 'frigo' %} · <span class="tag">avec ce que j'ai</span>{% endif %}
+      {% if menu.cuisine %} · <span class="tag">cuisiné</span>{% endif %}</p>
+  </div>
+  <a class="nav-jour" href="/?jour={{ lendemain }}" aria-label="Jour suivant">›</a>
+</div>
+
+{% for a in menu.alertes or [] %}<div class="erreurs"><p>{{ a }}</p></div>{% endfor %}
+
+{% macro barre(nom, val, cible, unite, minimum=False) %}
+{% set pct = (val / cible * 100) if cible else 0 %}
+<div class="barre">
+  <div class="barre-texte"><span>{{ nom }}</span><span>{{ val|round|int }} / {{ cible }} {{ unite }}</span></div>
+  <div class="barre-fond"><div class="barre-plein {{ 'ecart' if pct < 85 or (pct > 115 and not minimum) }}" style="width: {{ [pct, 100]|min }}%"></div></div>
+</div>
+{% endmacro %}
+
+<section class="carte">
+  {{ barre("Calories", menu.total('kcal'), besoins.calories, "kcal") }}
+  {{ barre("Protéines", menu.total('proteines'), besoins.proteines, "g") }}
+  {{ barre("Glucides", menu.total('glucides'), besoins.glucides, "g") }}
+  {{ barre("Lipides", menu.total('lipides'), besoins.lipides, "g") }}
+  {{ barre("Fibres (minimum)", menu.total('fibres'), besoins.fibres, "g", True) }}
+</section>
+
+{% for p in menu.plats %}
+<section class="carte plat">
+  <div class="plat-entete">
+    <div>
+      <p class="petit">{{ p.nom_repas }}</p>
+      <h2><a href="/recettes/{{ p.recette.id }}">{{ p.recette.nom }}</a></h2>
+      <p class="petit">{{ p.recette.temps }} min
+        {% if p.facteur != 1 %} · portion x{{ ('%g' % p.facteur)|replace('.', ',') }}{% endif %}</p>
+    </div>
+    <div class="valeurs">
+      <strong>{{ p.kcal|round|int }} kcal</strong>
+      <span class="petit">P {{ p.proteines|round|int }} · G {{ p.glucides|round|int }} · L {{ p.lipides|round|int }}</span>
+    </div>
+  </div>
+  <details>
+    <summary>Ingrédients et préparation</summary>
+    <ul>{% for l, g in p.quantites() %}<li>{{ g|int }} g de {{ l.nom }}</li>{% endfor %}</ul>
+    <ol>{% for e in p.recette.etapes %}<li>{{ e }}</li>{% endfor %}</ol>
+  </details>
+</section>
+{% endfor %}
+
+<div class="actions">
+  <form method="post" action="/menu/regenerer">
+    <input type="hidden" name="jour" value="{{ jour.isoformat() }}"><input type="hidden" name="mode" value="normal">
+    <button class="secondaire" type="submit">Autre menu</button>
+  </form>
+  <form method="post" action="/menu/regenerer">
+    <input type="hidden" name="jour" value="{{ jour.isoformat() }}"><input type="hidden" name="mode" value="frigo">
+    <button class="secondaire" type="submit">Avec ce que j'ai</button>
+  </form>
+  <a class="bouton secondaire" href="/courses?jour={{ jour.isoformat() }}">Liste de courses</a>
+  {% if not menu.cuisine %}
+  <form method="post" action="/menu/cuisine">
+    <input type="hidden" name="jour" value="{{ jour.isoformat() }}">
+    <button type="submit" title="Retire les ingrédients du frigo">J'ai cuisiné ce menu</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

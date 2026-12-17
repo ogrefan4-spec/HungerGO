@@ -14,6 +14,7 @@ class Ligne:
     nom: str
     categorie: str
     grammes: float
+    ingredient_id: int = 0
 
 
 @dataclass
@@ -58,14 +59,14 @@ def _construire(conn, row) -> Recette:
     r = Recette(id=row["id"], nom=row["nom"], repas=row["repas"], temps=row["temps"],
                 etapes=json.loads(row["etapes"]))
     lignes = conn.execute(
-        """SELECT i.nom, i.categorie, i.kcal, i.proteines, i.glucides, i.lipides, i.fibres, ri.grammes
+        """SELECT i.id, i.nom, i.categorie, i.kcal, i.proteines, i.glucides, i.lipides, i.fibres, ri.grammes
            FROM recette_ingredients ri JOIN ingredients i ON i.id = ri.ingredient_id
            WHERE ri.recette_id = ? ORDER BY ri.grammes DESC""",
         (row["id"],),
     ).fetchall()
     for l in lignes:
         f = l["grammes"] / 100
-        r.lignes.append(Ligne(l["nom"], l["categorie"], l["grammes"]))
+        r.lignes.append(Ligne(l["nom"], l["categorie"], l["grammes"], l["id"]))
         r.kcal += l["kcal"] * f
         r.proteines += l["proteines"] * f
         r.glucides += l["glucides"] * f

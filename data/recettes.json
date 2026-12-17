@@ -1,56 +1,637 @@
 [
-  {"nom": "Porridge banane et amandes", "repas": "petit_dejeuner", "temps": 10,
-   "ingredients": {"Flocons d'avoine": 60, "Lait demi-écrémé": 200, "Banane": 100, "Amandes": 15},
-   "etapes": ["Faire chauffer les flocons dans le lait 5 minutes en remuant.", "Ajouter la banane en rondelles et les amandes concassées."]},
-  {"nom": "Tartines œufs brouillés", "repas": "petit_dejeuner", "temps": 10,
-   "ingredients": {"Pain complet": 80, "Œuf": 100, "Tomate": 80, "Huile d'olive": 5},
-   "etapes": ["Brouiller les œufs à feu doux dans l'huile.", "Servir sur le pain grillé avec la tomate en tranches."]},
-  {"nom": "Bol fromage blanc, fruits rouges et noix", "repas": "petit_dejeuner", "temps": 5,
-   "ingredients": {"Fromage blanc 0%": 200, "Fruits rouges (surgelés)": 100, "Flocons d'avoine": 30, "Noix": 15, "Miel": 10},
-   "etapes": ["Mélanger le fromage blanc et le miel.", "Ajouter les fruits, les flocons et les noix."]},
-  {"nom": "Tartines beurre de cacahuète et banane", "repas": "petit_dejeuner", "temps": 5,
-   "ingredients": {"Pain complet": 80, "Beurre de cacahuète": 20, "Banane": 100},
-   "etapes": ["Tartiner le pain de beurre de cacahuète.", "Ajouter la banane en rondelles."]},
-
-  {"nom": "Poulet, riz basmati et brocoli", "repas": "dejeuner", "temps": 25,
-   "ingredients": {"Filet de poulet (cru)": 150, "Riz basmati (cru)": 80, "Brocoli": 200, "Huile d'olive": 10},
-   "etapes": ["Cuire le riz.", "Cuire le brocoli à la vapeur 8 minutes.", "Saisir le poulet en lamelles dans l'huile 8 minutes."]},
-  {"nom": "Salade de lentilles, feta et crudités", "repas": "dejeuner", "temps": 25,
-   "ingredients": {"Lentilles vertes (sèches)": 70, "Feta": 40, "Tomate": 100, "Concombre": 100, "Oignon": 20, "Huile d'olive": 10},
-   "etapes": ["Cuire les lentilles 20 minutes et les refroidir.", "Couper les légumes et la feta en dés.", "Mélanger avec l'huile d'olive."]},
-  {"nom": "Wrap au thon et avocat", "repas": "dejeuner", "temps": 10,
-   "ingredients": {"Tortilla de blé": 60, "Thon au naturel (conserve)": 100, "Avocat": 60, "Salade verte": 30, "Tomate": 60},
-   "etapes": ["Écraser l'avocat et l'étaler sur la tortilla.", "Ajouter le thon émietté, la salade et la tomate, puis rouler."]},
-  {"nom": "Pâtes complètes bolognaise", "repas": "dejeuner", "temps": 25,
-   "ingredients": {"Pâtes complètes (crues)": 90, "Steak haché 5% MG (cru)": 120, "Sauce tomate": 150, "Oignon": 40, "Emmental râpé": 15},
-   "etapes": ["Cuire les pâtes.", "Faire revenir l'oignon et la viande, ajouter la sauce tomate et mijoter 10 minutes.", "Servir avec l'emmental."]},
-  {"nom": "Buddha bowl quinoa, pois chiches et avocat", "repas": "dejeuner", "temps": 20,
-   "ingredients": {"Quinoa (cru)": 70, "Pois chiches (cuits)": 120, "Avocat": 60, "Carotte": 80, "Épinards": 40, "Huile d'olive": 5},
-   "etapes": ["Cuire le quinoa 12 minutes.", "Râper la carotte, couper l'avocat.", "Disposer le tout dans un bol avec les épinards et l'huile."]},
-
-  {"nom": "Saumon, patate douce et haricots verts", "repas": "diner", "temps": 30,
-   "ingredients": {"Saumon (cru)": 130, "Patate douce (crue)": 200, "Haricots verts": 150},
-   "etapes": ["Rôtir la patate douce en cubes 25 minutes à 200 °C.", "Cuire le saumon au four 12 minutes.", "Cuire les haricots verts à la vapeur."]},
-  {"nom": "Omelette champignons et salade", "repas": "diner", "temps": 15,
-   "ingredients": {"Œuf": 150, "Champignons de Paris": 120, "Emmental râpé": 15, "Salade verte": 60, "Pain complet": 50, "Huile d'olive": 5},
-   "etapes": ["Faire revenir les champignons dans l'huile.", "Ajouter les œufs battus et l'emmental, cuire 4 minutes.", "Servir avec la salade et le pain."]},
-  {"nom": "Cabillaud, pommes de terre et courgettes", "repas": "diner", "temps": 30,
-   "ingredients": {"Cabillaud (cru)": 160, "Pomme de terre (crue)": 200, "Courgette": 200, "Huile d'olive": 10},
-   "etapes": ["Cuire les pommes de terre à l'eau 20 minutes.", "Poêler les courgettes dans la moitié de l'huile.", "Cuire le cabillaud à la poêle 4 minutes par face."]},
-  {"nom": "Tofu sauté aux légumes et riz", "repas": "diner", "temps": 20,
-   "ingredients": {"Tofu ferme": 150, "Riz basmati (cru)": 60, "Poivron": 100, "Brocoli": 100, "Oignon": 30, "Huile d'olive": 10},
-   "etapes": ["Cuire le riz.", "Faire dorer le tofu en cubes dans l'huile.", "Ajouter les légumes et sauter 8 minutes."]},
-  {"nom": "Gratin de pâtes jambon et épinards", "repas": "diner", "temps": 30,
-   "ingredients": {"Pâtes complètes (crues)": 70, "Jambon blanc": 60, "Épinards": 100, "Crème fraîche légère 15%": 40, "Mozzarella": 40},
-   "etapes": ["Cuire les pâtes.", "Mélanger avec le jambon, les épinards et la crème.", "Couvrir de mozzarella et gratiner 15 minutes à 200 °C."]},
-
-  {"nom": "Yaourt, pomme et amandes", "repas": "collation", "temps": 2,
-   "ingredients": {"Yaourt nature": 125, "Pomme": 150, "Amandes": 10},
-   "etapes": ["Couper la pomme et la servir avec le yaourt et les amandes."]},
-  {"nom": "Kiwi et carré de chocolat noir", "repas": "collation", "temps": 1,
-   "ingredients": {"Kiwi": 150, "Chocolat noir 70%": 15},
-   "etapes": ["Éplucher les kiwis et les servir avec le chocolat."]},
-  {"nom": "Orange et noix", "repas": "collation", "temps": 1,
-   "ingredients": {"Orange": 150, "Noix": 15},
-   "etapes": ["Peler l'orange et la servir avec les noix."]}
+ {
+  "nom": "Porridge banane et amandes",
+  "repas": "petit_dejeuner",
+  "temps": 10,
+  "ingredients": {
+   "Flocons d'avoine": 60,
+   "Lait demi-écrémé": 200,
+   "Banane": 100,
+   "Amandes": 15
+  },
+  "etapes": [
+   "Faire chauffer les flocons dans le lait 5 minutes en remuant.",
+   "Ajouter la banane en rondelles et les amandes concassées."
+  ]
+ },
+ {
+  "nom": "Tartines œufs brouillés",
+  "repas": "petit_dejeuner",
+  "temps": 10,
+  "ingredients": {
+   "Pain complet": 80,
+   "Œuf": 100,
+   "Tomate": 80,
+   "Huile d'olive": 5
+  },
+  "etapes": [
+   "Brouiller les œufs à feu doux dans l'huile.",
+   "Servir sur le pain grillé avec la tomate en tranches."
+  ]
+ },
+ {
+  "nom": "Bol fromage blanc, fruits rouges et noix",
+  "repas": "petit_dejeuner",
+  "temps": 5,
+  "ingredients": {
+   "Fromage blanc 0%": 200,
+   "Fruits rouges (surgelés)": 100,
+   "Flocons d'avoine": 30,
+   "Noix": 15,
+   "Miel": 10
+  },
+  "etapes": [
+   "Mélanger le fromage blanc et le miel.",
+   "Ajouter les fruits, les flocons et les noix."
+  ]
+ },
+ {
+  "nom": "Tartines beurre de cacahuète et banane",
+  "repas": "petit_dejeuner",
+  "temps": 5,
+  "ingredients": {
+   "Pain complet": 80,
+   "Beurre de cacahuète": 20,
+   "Banane": 100
+  },
+  "etapes": [
+   "Tartiner le pain de beurre de cacahuète.",
+   "Ajouter la banane en rondelles."
+  ]
+ },
+ {
+  "nom": "Poulet, riz basmati et brocoli",
+  "repas": "dejeuner",
+  "temps": 25,
+  "ingredients": {
+   "Filet de poulet (cru)": 150,
+   "Riz basmati (cru)": 80,
+   "Brocoli": 200,
+   "Huile d'olive": 10
+  },
+  "etapes": [
+   "Cuire le riz.",
+   "Cuire le brocoli à la vapeur 8 minutes.",
+   "Saisir le poulet en lamelles dans l'huile 8 minutes."
+  ]
+ },
+ {
+  "nom": "Salade de lentilles, feta et crudités",
+  "repas": "dejeuner",
+  "temps": 25,
+  "ingredients": {
+   "Lentilles vertes (sèches)": 70,
+   "Feta": 40,
+   "Tomate": 100,
+   "Concombre": 100,
+   "Oignon": 20,
+   "Huile d'olive": 10
+  },
+  "etapes": [
+   "Cuire les lentilles 20 minutes et les refroidir.",
+   "Couper les légumes et la feta en dés.",
+   "Mélanger avec l'huile d'olive."
+  ]
+ },
+ {
+  "nom": "Wrap au thon et avocat",
+  "repas": "dejeuner",
+  "temps": 10,
+  "ingredients": {
+   "Tortilla de blé": 60,
+   "Thon au naturel (conserve)": 100,
+   "Avocat": 60,
+   "Salade verte": 30,
+   "Tomate": 60
+  },
+  "etapes": [
+   "Écraser l'avocat et l'étaler sur la tortilla.",
+   "Ajouter le thon émietté, la salade et la tomate, puis rouler."
+  ]
+ },
+ {
+  "nom": "Pâtes complètes bolognaise",
+  "repas": "dejeuner",
+  "temps": 25,
+  "ingredients": {
+   "Pâtes complètes (crues)": 90,
+   "Steak haché 5% MG (cru)": 120,
+   "Sauce tomate": 150,
+   "Oignon": 40,
+   "Emmental râpé": 15
+  },
+  "etapes": [
+   "Cuire les pâtes.",
+   "Faire revenir l'oignon et la viande, ajouter la sauce tomate et mijoter 10 minutes.",
+   "Servir avec l'emmental."
+  ]
+ },
+ {
+  "nom": "Buddha bowl quinoa, pois chiches et avocat",
+  "repas": "dejeuner",
+  "temps": 20,
+  "ingredients": {
+   "Quinoa (cru)": 70,
+   "Pois chiches (cuits)": 120,
+   "Avocat": 60,
+   "Carotte": 80,
+   "Épinards": 40,
+   "Huile d'olive": 5
+  },
+  "etapes": [
+   "Cuire le quinoa 12 minutes.",
+   "Râper la carotte, couper l'avocat.",
+   "Disposer le tout dans un bol avec les épinards et l'huile."
+  ]
+ },
+ {
+  "nom": "Saumon, patate douce et haricots verts",
+  "repas": "diner",
+  "temps": 30,
+  "ingredients": {
+   "Saumon (cru)": 130,
+   "Patate douce (crue)": 200,
+   "Haricots verts": 150
+  },
+  "etapes": [
+   "Rôtir la patate douce en cubes 25 minutes à 200 °C.",
+   "Cuire le saumon au four 12 minutes.",
+   "Cuire les haricots verts à la vapeur."
+  ]
+ },
+ {
+  "nom": "Omelette champignons et salade",
+  "repas": "diner",
+  "temps": 15,
+  "ingredients": {
+   "Œuf": 150,
+   "Champignons de Paris": 120,
+   "Emmental râpé": 15,
+   "Salade verte": 60,
+   "Pain complet": 50,
+   "Huile d'olive": 5
+  },
+  "etapes": [
+   "Faire revenir les champignons dans l'huile.",
+   "Ajouter les œufs battus et l'emmental, cuire 4 minutes.",
+   "Servir avec la salade et le pain."
+  ]
+ },
+ {
+  "nom": "Cabillaud, pommes de terre et courgettes",
+  "repas": "diner",
+  "temps": 30,
+  "ingredients": {
+   "Cabillaud (cru)": 160,
+   "Pomme de terre (crue)": 200,
+   "Courgette": 200,
+   "Huile d'olive": 10
+  },
+  "etapes": [
+   "Cuire les pommes de terre à l'eau 20 minutes.",
+   "Poêler les courgettes dans la moitié de l'huile.",
+   "Cuire le cabillaud à la poêle 4 minutes par face."
+  ]
+ },
+ {
+  "nom": "Tofu sauté aux légumes et riz",
+  "repas": "diner",
+  "temps": 20,
+  "ingredients": {
+   "Tofu ferme": 150,
+   "Riz basmati (cru)": 60,
+   "Poivron": 100,
+   "Brocoli": 100,
+   "Oignon": 30,
+   "Huile d'olive": 10
+  },
+  "etapes": [
+   "Cuire le riz.",
+   "Faire dorer le tofu en cubes dans l'huile.",
+   "Ajouter les légumes et sauter 8 minutes."
+  ]
+ },
+ {
+  "nom": "Gratin de pâtes jambon et épinards",
+  "repas": "diner",
+  "temps": 30,
+  "ingredients": {
+   "Pâtes complètes (crues)": 70,
+   "Jambon blanc": 60,
+   "Épinards": 100,
+   "Crème fraîche légère 15%": 40,
+   "Mozzarella": 40
+  },
+  "etapes": [
+   "Cuire les pâtes.",
+   "Mélanger avec le jambon, les épinards et la crème.",
+   "Couvrir de mozzarella et gratiner 15 minutes à 200 °C."
+  ]
+ },
+ {
+  "nom": "Yaourt, pomme et amandes",
+  "repas": "collation",
+  "temps": 2,
+  "ingredients": {
+   "Yaourt nature": 125,
+   "Pomme": 150,
+   "Amandes": 10
+  },
+  "etapes": [
+   "Couper la pomme et la servir avec le yaourt et les amandes."
+  ]
+ },
+ {
+  "nom": "Kiwi et carré de chocolat noir",
+  "repas": "collation",
+  "temps": 1,
+  "ingredients": {
+   "Kiwi": 150,
+   "Chocolat noir 70%": 15
+  },
+  "etapes": [
+   "Éplucher les kiwis et les servir avec le chocolat."
+  ]
+ },
+ {
+  "nom": "Orange et noix",
+  "repas": "collation",
+  "temps": 1,
+  "ingredients": {
+   "Orange": 150,
+   "Noix": 15
+  },
+  "etapes": [
+   "Peler l'orange et la servir avec les noix."
+  ]
+ },
+ {
+  "nom": "Bol yaourt, banane et fruits rouges",
+  "repas": "petit_dejeuner",
+  "temps": 5,
+  "ingredients": {
+   "Yaourt nature": 150,
+   "Banane": 100,
+   "Fruits rouges (surgelés)": 100,
+   "Flocons d'avoine": 30,
+   "Amandes": 10
+  },
+  "etapes": [
+   "Mettre le yaourt dans un bol.",
+   "Ajouter la banane en rondelles, les fruits rouges, les flocons et les amandes."
+  ]
+ },
+ {
+  "nom": "Omelette aux épinards et pain complet",
+  "repas": "petit_dejeuner",
+  "temps": 10,
+  "ingredients": {
+   "Œuf": 100,
+   "Épinards": 60,
+   "Pain complet": 60,
+   "Huile d'olive": 5
+  },
+  "etapes": [
+   "Faire tomber les épinards dans l'huile 2 minutes.",
+   "Ajouter les œufs battus et cuire 3 minutes.",
+   "Servir avec le pain."
+  ]
+ },
+ {
+  "nom": "Overnight oats au kiwi",
+  "repas": "petit_dejeuner",
+  "temps": 5,
+  "ingredients": {
+   "Flocons d'avoine": 50,
+   "Lait demi-écrémé": 150,
+   "Yaourt nature": 100,
+   "Kiwi": 100,
+   "Miel": 10
+  },
+  "etapes": [
+   "La veille, mélanger flocons, lait, yaourt et miel dans un bocal.",
+   "Laisser au frigo toute la nuit.",
+   "Ajouter le kiwi en morceaux le matin."
+  ]
+ },
+ {
+  "nom": "Tartine avocat et œuf",
+  "repas": "petit_dejeuner",
+  "temps": 10,
+  "ingredients": {
+   "Pain complet": 70,
+   "Avocat": 60,
+   "Œuf": 50,
+   "Tomate": 50
+  },
+  "etapes": [
+   "Cuire l'œuf 7 minutes dans l'eau bouillante.",
+   "Écraser l'avocat sur le pain grillé.",
+   "Ajouter la tomate et l'œuf en tranches."
+  ]
+ },
+ {
+  "nom": "Porridge pomme et beurre de cacahuète",
+  "repas": "petit_dejeuner",
+  "temps": 10,
+  "ingredients": {
+   "Flocons d'avoine": 60,
+   "Pomme": 150,
+   "Beurre de cacahuète": 15
+  },
+  "etapes": [
+   "Cuire les flocons dans 200 ml d'eau 5 minutes.",
+   "Ajouter la pomme râpée et le beurre de cacahuète."
+  ]
+ },
+ {
+  "nom": "Curry de pois chiches aux épinards",
+  "repas": "dejeuner",
+  "temps": 20,
+  "ingredients": {
+   "Pois chiches (cuits)": 150,
+   "Épinards": 100,
+   "Sauce tomate": 100,
+   "Riz basmati (cru)": 60,
+   "Oignon": 40,
+   "Huile d'olive": 5
+  },
+  "etapes": [
+   "Cuire le riz.",
+   "Faire revenir l'oignon dans l'huile avec du curry.",
+   "Ajouter pois chiches, sauce tomate et épinards, mijoter 10 minutes."
+  ]
+ },
+ {
+  "nom": "Salade niçoise",
+  "repas": "dejeuner",
+  "temps": 25,
+  "ingredients": {
+   "Pomme de terre (crue)": 150,
+   "Thon au naturel (conserve)": 100,
+   "Haricots verts": 100,
+   "Tomate": 100,
+   "Œuf": 50,
+   "Salade verte": 40,
+   "Huile d'olive": 10
+  },
+  "etapes": [
+   "Cuire les pommes de terre 20 minutes et les haricots verts 8 minutes.",
+   "Cuire l'œuf 9 minutes.",
+   "Assembler le tout avec le thon et l'huile."
+  ]
+ },
+ {
+  "nom": "Quinoa, poulet et légumes rôtis",
+  "repas": "dejeuner",
+  "temps": 30,
+  "ingredients": {
+   "Filet de poulet (cru)": 130,
+   "Quinoa (cru)": 60,
+   "Courgette": 150,
+   "Poivron": 100,
+   "Huile d'olive": 10
+  },
+  "etapes": [
+   "Rôtir courgette et poivron en dés 20 minutes à 200 °C avec l'huile.",
+   "Cuire le quinoa 12 minutes.",
+   "Poêler le poulet en morceaux et mélanger le tout."
+  ]
+ },
+ {
+  "nom": "Fajitas au poulet",
+  "repas": "dejeuner",
+  "temps": 20,
+  "ingredients": {
+   "Tortilla de blé": 120,
+   "Filet de poulet (cru)": 120,
+   "Poivron": 120,
+   "Oignon": 50,
+   "Yaourt nature": 50,
+   "Huile d'olive": 5
+  },
+  "etapes": [
+   "Saisir le poulet en lamelles avec l'oignon et le poivron dans l'huile, avec des épices.",
+   "Garnir les tortillas et ajouter le yaourt."
+  ]
+ },
+ {
+  "nom": "Dahl de lentilles",
+  "repas": "diner",
+  "temps": 30,
+  "ingredients": {
+   "Lentilles vertes (sèches)": 70,
+   "Carotte": 80,
+   "Sauce tomate": 100,
+   "Oignon": 40,
+   "Riz basmati (cru)": 40,
+   "Huile d'olive": 5
+  },
+  "etapes": [
+   "Faire revenir l'oignon et la carotte dans l'huile.",
+   "Ajouter les lentilles, la sauce tomate et 300 ml d'eau, cuire 25 minutes.",
+   "Servir avec le riz."
+  ]
+ },
+ {
+  "nom": "Pâtes au saumon et aux épinards",
+  "repas": "diner",
+  "temps": 20,
+  "ingredients": {
+   "Pâtes complètes (crues)": 80,
+   "Saumon (cru)": 100,
+   "Épinards": 100,
+   "Crème fraîche légère 15%": 30
+  },
+  "etapes": [
+   "Cuire les pâtes.",
+   "Poêler le saumon en dés, ajouter les épinards puis la crème.",
+   "Mélanger avec les pâtes."
+  ]
+ },
+ {
+  "nom": "Steak haché, purée maison et haricots verts",
+  "repas": "diner",
+  "temps": 30,
+  "ingredients": {
+   "Pomme de terre (crue)": 250,
+   "Steak haché 5% MG (cru)": 120,
+   "Haricots verts": 150,
+   "Lait demi-écrémé": 50
+  },
+  "etapes": [
+   "Cuire les pommes de terre 20 minutes et les écraser avec le lait chaud.",
+   "Cuire les haricots verts.",
+   "Cuire le steak à la poêle."
+  ]
+ },
+ {
+  "nom": "Poêlée tofu, patate douce et épinards",
+  "repas": "diner",
+  "temps": 25,
+  "ingredients": {
+   "Tofu ferme": 120,
+   "Patate douce (crue)": 200,
+   "Épinards": 100,
+   "Oignon": 30,
+   "Huile d'olive": 10
+  },
+  "etapes": [
+   "Poêler la patate douce en petits dés 15 minutes avec l'oignon.",
+   "Ajouter le tofu doré et les épinards en fin de cuisson."
+  ]
+ },
+ {
+  "nom": "Pizza tortilla jambon champignons",
+  "repas": "diner",
+  "temps": 15,
+  "ingredients": {
+   "Tortilla de blé": 60,
+   "Sauce tomate": 60,
+   "Mozzarella": 60,
+   "Champignons de Paris": 60,
+   "Jambon blanc": 40,
+   "Salade verte": 50
+  },
+  "etapes": [
+   "Étaler la sauce tomate sur la tortilla.",
+   "Ajouter jambon, champignons et mozzarella.",
+   "Cuire 10 minutes à 220 °C et servir avec la salade."
+  ]
+ },
+ {
+  "nom": "Fromage blanc, miel et noix",
+  "repas": "collation",
+  "temps": 2,
+  "ingredients": {
+   "Fromage blanc 0%": 150,
+   "Miel": 10,
+   "Noix": 10
+  },
+  "etapes": [
+   "Mélanger le fromage blanc et le miel, ajouter les noix."
+  ]
+ },
+ {
+  "nom": "Banane et beurre de cacahuète",
+  "repas": "collation",
+  "temps": 1,
+  "ingredients": {
+   "Banane": 100,
+   "Beurre de cacahuète": 15
+  },
+  "etapes": [
+   "Tremper la banane dans le beurre de cacahuète."
+  ]
+ },
+ {
+  "nom": "Pomme et amandes",
+  "repas": "collation",
+  "temps": 1,
+  "ingredients": {
+   "Pomme": 150,
+   "Amandes": 20
+  },
+  "etapes": [
+   "Couper la pomme et la servir avec les amandes."
+  ]
+ },
+ {
+  "nom": "Tofu brouillé et pain complet",
+  "repas": "petit_dejeuner",
+  "temps": 10,
+  "ingredients": {
+   "Tofu ferme": 150,
+   "Épinards": 50,
+   "Tomate": 60,
+   "Pain complet": 60,
+   "Huile d'olive": 5
+  },
+  "etapes": [
+   "Émietter le tofu à la fourchette.",
+   "Le faire revenir dans l'huile avec les épinards et un peu de curcuma 5 minutes.",
+   "Servir avec la tomate et le pain grillé."
+  ]
+ },
+ {
+  "nom": "Porridge au lait de soja et fruits rouges",
+  "repas": "petit_dejeuner",
+  "temps": 10,
+  "ingredients": {
+   "Flocons d'avoine": 60,
+   "Boisson au soja": 250,
+   "Fruits rouges (surgelés)": 100,
+   "Amandes": 10
+  },
+  "etapes": [
+   "Cuire les flocons dans la boisson au soja 5 minutes.",
+   "Ajouter les fruits rouges et les amandes."
+  ]
+ },
+ {
+  "nom": "Chili sin carne au tempeh",
+  "repas": "dejeuner",
+  "temps": 25,
+  "ingredients": {
+   "Haricots rouges (cuits)": 120,
+   "Tempeh": 80,
+   "Sauce tomate": 120,
+   "Riz basmati (cru)": 60,
+   "Poivron": 80,
+   "Oignon": 40,
+   "Huile d'olive": 5
+  },
+  "etapes": [
+   "Cuire le riz.",
+   "Faire revenir l'oignon, le poivron et le tempeh émietté dans l'huile avec du cumin et du paprika.",
+   "Ajouter les haricots rouges et la sauce tomate, mijoter 10 minutes."
+  ]
+ },
+ {
+  "nom": "Seitan sauté, brocoli et quinoa",
+  "repas": "diner",
+  "temps": 20,
+  "ingredients": {
+   "Seitan": 150,
+   "Brocoli": 150,
+   "Quinoa (cru)": 50,
+   "Oignon": 30,
+   "Huile d'olive": 10
+  },
+  "etapes": [
+   "Cuire le quinoa 12 minutes.",
+   "Sauter le seitan en lamelles avec l'oignon dans l'huile.",
+   "Ajouter le brocoli précuit 5 minutes à la vapeur."
+  ]
+ },
+ {
+  "nom": "Bowl tempeh, riz et crudités",
+  "repas": "diner",
+  "temps": 20,
+  "ingredients": {
+   "Tempeh": 120,
+   "Riz basmati (cru)": 50,
+   "Carotte": 80,
+   "Concombre": 80,
+   "Huile d'olive": 5
+  },
+  "etapes": [
+   "Cuire le riz.",
+   "Dorer le tempeh en tranches dans l'huile avec un peu de sauce soja.",
+   "Servir avec la carotte râpée et le concombre."
+  ]
+ },
+ {
+  "nom": "Yaourt au soja, kiwi et amandes",
+  "repas": "collation",
+  "temps": 2,
+  "ingredients": {
+   "Yaourt au soja nature": 200,
+   "Kiwi": 100,
+   "Amandes": 10
+  },
+  "etapes": [
+   "Couper le kiwi et l'ajouter au yaourt avec les amandes."
+  ]
+ }
 ]

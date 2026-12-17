@@ -65,3 +65,34 @@ def test_creer_recette_ingredient_inconnu(client):
         "nom": "X", "repas": "collation", "ingredient": ["Licorne"], "grammes": ["10"],
     })
     assert r.status_code == 422 and "Ingrédient inconnu" in r.text
+
+
+def test_menu_du_jour_et_regeneration(client):
+    client.post("/profil", data=PROFIL)
+    r = client.get("/")
+    assert r.status_code == 200 and "Petit-déjeuner" in r.text and "Dîner" in r.text
+    r = client.post("/menu/regenerer", data={"jour": "2026-12-17", "mode": "frigo"})
+    assert r.status_code == 200 and "avec ce que j" in r.text
+    api = client.get("/api/menu?jour=2026-12-17").json()
+    assert api["mode"] == "frigo" and len(api["plats"]) == 4
+
+
+def test_frigo_et_courses(client):
+    client.post("/profil", data=PROFIL)
+    r = client.post("/frigo", data={"ingredient": "Banane", "grammes": "300", "action": "ajouter"})
+    assert r.status_code == 200 and "Banane" in r.text
+    r = client.post("/frigo", data={"ingredient": "Licorne", "grammes": "3"})
+    assert r.status_code == 422
+    r = client.get("/courses?jours=3")
+    assert r.status_code == 200 and "J'ai acheté" in r.text
+    r = client.post("/courses/achete", data={"achat_1": "500"})
+    assert r.status_code == 200 and "Flocons d" in r.text
+
+
+def test_changer_profil_recalcule_menu(client):
+    client.post("/profil", data=PROFIL)
+    avant = client.get("/api/menu").json()["objectif_kcal"]
+    client.post("/profil", data={**PROFIL, "objectif": "perte"})
+    apres = client.get("/api/menu").json()
+    assert apres["objectif_kcal"] < avant
+    assert abs(apres["total_kcal"] - apres["objectif_kcal"]) / apres["objectif_kcal"] < 0.1

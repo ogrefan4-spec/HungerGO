@@ -1,6 +1,7 @@
 """HungerGO : application web de menus adaptés à vos besoins nutritionnels."""
 import sqlite3
 from contextlib import asynccontextmanager
+from datetime import date, timedelta
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
@@ -8,7 +9,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import db, recettes
+from . import db, menu as mn, recettes, stock as stk
 from .nutrition import ACTIVITES, NOMS_REPAS, OBJECTIFS, REGIMES, Profil, calculer_besoins
 
 BASE = Path(__file__).resolve().parent
@@ -48,13 +49,133 @@ def page(request: Request, nom: str, **ctx):
     return templates.TemplateResponse(request, nom, {"noms_repas": NOMS_REPAS, **ctx})
 
 
+def jour_valide(jour: str | None) -> str:
+    try:
+        return date.fromisoformat(jour).isoformat() if jour else date.today().isoformat()
+    except ValueError:
+        return date.today().isoformat()
+
+
 @app.get("/", response_class=HTMLResponse)
-def accueil(request: Request, conn=Depends(get_conn)):
+def menu_du_jour(request: Request, jour: str | None = None, conn=Depends(get_conn)):
+    profil = lire_profil(conn)
+    if profil is None:
+        return RedirectResponse("/profil", status_code=303)
+    jour = jour_valide(jour)
+    besoins = calculer_besoins(profil)
+    menu = mn.obtenir_ou_generer(conn, jour, profil, besoins)
+    d = date.fromisoformat(jour)
+    return page(request, "menu.html", menu=menu, besoins=besoins, jour=d,
+                veille=(d - timedelta(days=1)).isoformat(), lendemain=(d + timedelta(days=1)).isoformat(),
+                aujourdhui=date.today())
+
+
+@app.post("/menu/regenerer")
+def menu_regenerer(jour: str = Form(...), mode: str = Form("normal"), conn=Depends(get_conn)):
+    profil = lire_profil(conn)
+    if profil is None:
+        return RedirectResponse("/profil", status_code=303)
+    jour = jour_valide(jour)
+    mn.regenerer(conn, jour, profil, calculer_besoins(profil), "frigo" if mode == "frigo" else "normal")
+    return RedirectResponse(f"/?jour={jour}", status_code=303)
+
+
+@app.post("/menu/cuisine")
+def menu_cuisine(jour: str = Form(...), conn=Depends(get_conn)):
+    m = mn.charger(conn, jour_valide(jour))
+    if m is not None:
+        mn.marquer_cuisine(conn, m)
+    return RedirectResponse(f"/?jour={jour_valide(jour)}", status_code=303)
+
+
+@app.get("/api/menu")
+def api_menu(jour: str | None = None, conn=Depends(get_conn)):
+    profil = lire_profil(conn)
+    if profil is None:
+        raise HTTPException(404, "Aucun profil enregistré")
+    besoins = calculer_besoins(profil)
+    m = mn.obtenir_ou_generer(conn, jour_valide(jour), profil, besoins)
+    return {
+        "jour": m.jour,
+        "mode": m.mode,
+        "objectif_kcal": besoins.calories,
+        "total_kcal": round(m.total("kcal")),
+        "plats": [
+            {"repas": p.nom_repas, "recette": p.recette.nom, "recette_id": p.recette.id,
+             "portion": p.facteur, "kcal": round(p.kcal), "proteines": round(p.proteines),
+             "glucides": round(p.glucides), "lipides": round(p.lipides)}
+            for p in m.plats
+        ],
+    }
+
+
+@app.get("/besoins", response_class=HTMLResponse)
+def besoins_page(request: Request, conn=Depends(get_conn)):
     profil = lire_profil(conn)
     if profil is None:
         return RedirectResponse("/profil", status_code=303)
     return page(request, "accueil.html", profil=profil, besoins=calculer_besoins(profil),
                 activites=ACTIVITES, objectifs=OBJECTIFS, regimes=REGIMES)
+
+
+def noms_ingredients(conn) -> list[str]:
+    return [i["nom"] for i in conn.execute("SELECT nom FROM ingredients ORDER BY nom")]
+
+
+@app.get("/frigo", response_class=HTMLResponse)
+def frigo(request: Request, conn=Depends(get_conn)):
+    return page(request, "frigo.html", stock=stk.lister(conn), ingredients=noms_ingredients(conn), erreur=None)
+
+
+@app.post("/frigo", response_class=HTMLResponse)
+def frigo_maj(request: Request, ingredient: str = Form(...), grammes: str = Form("0"),
+              action: str = Form("definir"), conn=Depends(get_conn)):
+    row = conn.execute("SELECT id FROM ingredients WHERE nom = ?", (ingredient.strip(),)).fetchone()
+    try:
+        g = float(grammes.replace(",", "."))
+    except ValueError:
+        g = -1
+    if row is None or g < 0:
+        erreur = "Ingrédient inconnu." if row is None else "Quantité invalide."
+        return templates.TemplateResponse(
+            request, "frigo.html",
+            {"stock": stk.lister(conn), "ingredients": noms_ingredients(conn), "erreur": erreur,
+             "noms_repas": NOMS_REPAS}, status_code=422)
+    if action == "ajouter":
+        stk.ajouter(conn, {row["id"]: g})
+    else:
+        stk.definir(conn, row["id"], g)
+    conn.commit()
+    return RedirectResponse("/frigo", status_code=303)
+
+
+@app.get("/courses", response_class=HTMLResponse)
+def courses(request: Request, jours: int = 1, jour: str | None = None, conn=Depends(get_conn)):
+    profil = lire_profil(conn)
+    if profil is None:
+        return RedirectResponse("/profil", status_code=303)
+    jours = jours if jours in (1, 3, 7) else 1
+    debut = jour_valide(jour)
+    liste, menus = mn.liste_courses(conn, debut, jours, profil, calculer_besoins(profil))
+    rayons: dict[str, list] = {}
+    for item in liste:
+        rayons.setdefault(item["rayon"], []).append(item)
+    return page(request, "courses.html", rayons=rayons, jours=jours, debut=debut, menus=menus)
+
+
+@app.post("/courses/achete")
+async def courses_achete(request: Request, conn=Depends(get_conn)):
+    form = await request.form()
+    achats = {}
+    for cle, valeur in form.multi_items():
+        if cle.startswith("achat_"):
+            try:
+                achats[int(cle[6:])] = float(valeur)
+            except ValueError:
+                continue
+    stk.ajouter(conn, achats)
+    conn.commit()
+    return RedirectResponse("/frigo", status_code=303)
 
 
 @app.get("/profil", response_class=HTMLResponse)
@@ -88,6 +209,8 @@ def profil_enregistrer(
         (profil.sexe, profil.age, profil.poids, profil.taille, profil.activite, profil.objectif,
          profil.regime, profil.exclusions),
     )
+    # Le profil a changé : les menus à venir non cuisinés sont recalculés
+    conn.execute("DELETE FROM menus WHERE jour >= ? AND cuisine = 0", (date.today().isoformat(),))
     conn.commit()
     return RedirectResponse("/", status_code=303)
 
