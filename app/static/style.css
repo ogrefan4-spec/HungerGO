@@ -1,3 +1,4 @@
+[hidden] { display: none !important; }
 :root {
   --fond: #f6f7f4; --carte: #fff; --texte: #1f2a24; --doux: #66736b;
   --accent: #2f8f5b; --accent-clair: #e3f2e9; --alerte: #b5483b; --bord: #e2e6e1;
@@ -84,3 +85,6 @@ a.bouton.secondaire { background: var(--accent-clair); color: var(--accent); }
   .ligne-ajout { grid-template-columns: 1fr 90px; }
   .ligne-ajout button { grid-column: span 2; }
 }
+.succes { background: var(--accent-clair); border: 1px solid var(--accent); color: var(--accent); border-radius: 8px; padding: .3rem 1rem; margin-bottom: 1rem; }
+.interrupteur { display: flex !important; align-items: center; gap: .5rem; }
+.interrupteur input { width: auto; margin: 0; }

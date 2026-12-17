@@ -8,7 +8,7 @@ Application web qui calcule tes besoins nutritionnels et te propose chaque matin
 |---|---|---|
 | 1 | Profil, calcul des besoins, base de recettes | ✅ fait |
 | 2 | Menu du jour automatique + liste de courses (stock du frigo saisi à la main) | ✅ fait |
-| 3 | Notification du matin sur le téléphone (PWA), hébergement sur Raspberry Pi | à venir |
+| 3 | Notification du matin sur le téléphone (PWA), hébergement sur Raspberry Pi | ✅ fait |
 | 4 | Caméra dans le frigo qui détecte les aliments | à venir |
 
 ## Lancer l'application
@@ -22,6 +22,60 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000
 
 Puis ouvre http://localhost:8000 (ou `http://<ip-du-raspberry>:8000` depuis un autre appareil du réseau).
 La base SQLite est créée automatiquement dans `data/hungergo.db` au premier lancement.
+
+## Installer sur le Raspberry Pi
+
+Ce qu'il faut : un Raspberry Pi (3, 4 ou 5) avec Raspberry Pi OS et un accès internet. Tout est gratuit.
+
+### 1. Installer l'appli
+
+```bash
+sudo apt update && sudo apt install -y git python3-venv
+git clone https://github.com/ogrefan4-spec/HungerGO.git
+cd HungerGO
+./deploy/installer.sh
+```
+
+Le script règle le fuseau horaire sur Paris, installe les dépendances et crée un service qui démarre HungerGO automatiquement (même après une coupure de courant).
+
+Commandes utiles :
+
+```bash
+sudo systemctl status hungergo      # état
+journalctl -u hungergo -f           # journaux en direct
+git pull && sudo systemctl restart hungergo   # mettre à jour
+```
+
+### 2. Le HTTPS avec Tailscale (obligatoire pour les notifications)
+
+Les téléphones n'autorisent les notifications web que sur une adresse en `https://`. Tailscale (gratuit pour un usage perso) donne au Pi une adresse HTTPS privée, accessible uniquement depuis tes appareils, même hors de chez toi.
+
+Sur le Pi :
+
+```bash
+curl -fsSL https://tailscale.com/install.sh | sh
+sudo tailscale up          # ouvre le lien affiché pour te connecter
+```
+
+Dans la console Tailscale (https://login.tailscale.com/admin/dns), active **MagicDNS** et **HTTPS Certificates**. Puis sur le Pi :
+
+```bash
+sudo tailscale serve --bg 8000
+```
+
+La commande affiche l'adresse de l'appli, du type `https://raspberrypi.ton-reseau.ts.net`.
+
+### 3. Sur le téléphone
+
+1. Installe l'appli **Tailscale** et connecte-toi avec le même compte.
+2. Ouvre l'adresse `https://….ts.net` :
+   - **Android (Chrome)** : menu ⋮ puis « Installer l'application ».
+   - **iPhone (Safari, iOS 16.4 ou plus)** : bouton Partager puis « Sur l'écran d'accueil », puis ouvre HungerGO depuis l'icône.
+3. Va dans **Notifications**, touche « Activer les notifications », puis « Envoyer un test ».
+4. Choisis l'heure d'envoi (7 h 30 par défaut). Chaque matin, le menu du jour arrive en notification ; un appui ouvre le menu complet.
+
+Si le Pi était éteint à l'heure prévue, la notification part dès qu'il redémarre, jusqu'à 3 h de retard.
+Pour envoyer le menu à la main : `.venv/bin/python -m app.notifications`.
 
 ## Tests
 
@@ -80,11 +134,15 @@ Source des données nutritionnelles : ANSES, Table de composition nutritionnelle
 ```
 app/
   main.py        routes web (FastAPI)
+  menu.py        générateur du menu du jour, liste de courses
+  stock.py       contenu du frigo
+  notifications.py  notifications push et envoi du matin
   nutrition.py   calcul des besoins
   recettes.py    calcul des valeurs d'une recette, filtres régime
   db.py          base SQLite et chargement des données
   templates/     pages HTML
-  static/        CSS
+  static/        CSS, icônes, service worker (sw.js)
 data/            ingrédients et recettes de départ
+deploy/          service systemd et script d'installation pour le Raspberry Pi
 tests/           tests automatiques
 ```

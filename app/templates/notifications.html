@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block titre %}Notifications · HungerGO{% endblock %}
+{% block contenu %}
+<h1>Notifications</h1>
+<p class="sous-titre">Reçois ton menu du jour chaque matin sur ton téléphone.</p>
+{% if enregistre %}<div class="succes"><p>Réglages enregistrés.</p></div>{% endif %}
+
+<form method="post" class="carte formulaire">
+  <label class="interrupteur"><input type="checkbox" name="actif" {% if reglages.actif %}checked{% endif %}> Envoyer le menu chaque matin</label>
+  <label>Heure d'envoi<input type="time" name="heure" value="{{ reglages.heure }}" required></label>
+  {% if reglages.dernier_envoi %}<p class="petit">Dernier envoi automatique : {{ reglages.dernier_envoi }}</p>{% endif %}
+  <button type="submit">Enregistrer</button>
+</form>
+
+<section class="carte">
+  <h2>Cet appareil</h2>
+  <p id="etat" class="petit">Vérification…</p>
+  <div class="actions">
+    <button id="activer" type="button" hidden>Activer les notifications</button>
+    <button id="desactiver" class="secondaire" type="button" hidden>Désactiver sur cet appareil</button>
+    <button id="tester" class="secondaire" type="button">Envoyer un test</button>
+  </div>
+  <p class="petit">{{ abonnements|length }} appareil{{ 's' if abonnements|length > 1 }} abonné{{ 's' if abonnements|length > 1 }}.</p>
+</section>
+
+<details class="carte">
+  <summary>Ça ne marche pas ?</summary>
+  <ul>
+    <li>Les notifications exigent une adresse en <strong>https://</strong> (ou localhost). Voir le guide d'installation dans le README pour obtenir le HTTPS gratuitement avec Tailscale.</li>
+    <li><strong>iPhone</strong> : ouvre l'appli dans Safari, touche Partager puis « Sur l'écran d'accueil », et active les notifications depuis l'icône HungerGO (iOS 16.4 ou plus récent).</li>
+    <li><strong>Android</strong> : Chrome suffit. Tu peux aussi installer l'appli via le menu ⋮ puis « Installer l'application ».</li>
+  </ul>
+</details>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const etat = document.getElementById("etat");
+const btnOn = document.getElementById("activer");
+const btnOff = document.getElementById("desactiver");
+
+function b64VersOctets(b64) {
+  const pad = "=".repeat((4 - (b64.length % 4)) % 4);
+  const brut = atob((b64 + pad).replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from([...brut].map((c) => c.charCodeAt(0)));
+}
+
+async function rafraichir() {
+  if (!window.isSecureContext) {
+    etat.textContent = "Cette page n'est pas en HTTPS : le navigateur bloque les notifications.";
+    return;
+  }
+  if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+    etat.textContent = "Ce navigateur ne gère pas les notifications push. Sur iPhone, ajoute d'abord l'appli à l'écran d'accueil.";
+    return;
+  }
+  const reg = await navigator.serviceWorker.ready;
+  const abo = await reg.pushManager.getSubscription();
+  if (Notification.permission === "denied") {
+    etat.textContent = "Les notifications sont bloquées pour ce site dans les réglages du navigateur.";
+  } else if (abo) {
+    etat.textContent = "✅ Cet appareil reçoit les notifications.";
+  } else {
+    etat.textContent = "Cet appareil ne reçoit pas encore les notifications.";
+  }
+  btnOn.hidden = !!abo || Notification.permission === "denied";
+  btnOff.hidden = !abo;
+}
+
+btnOn.addEventListener("click", async () => {
+  try {
+    const permission = await Notification.requestPermission();
+    if (permission !== "granted") { await rafraichir(); return; }
+    const reg = await navigator.serviceWorker.ready;
+    const { cle } = await (await fetch("/api/push/cle")).json();
+    const abo = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64VersOctets(cle) });
+    await fetch("/api/push/abonnement", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ abonnement: abo.toJSON(), appareil: navigator.userAgent }),
+    });
+    location.reload();
+  } catch (e) {
+    etat.textContent = "Erreur : " + e.message;
+  }
+});
+
+btnOff.addEventListener("click", async () => {
+  const reg = await navigator.serviceWorker.ready;
+  const abo = await reg.pushManager.getSubscription();
+  if (abo) {
+    await fetch("/api/push/desabonnement", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ endpoint: abo.endpoint }),
+    });
+    await abo.unsubscribe();
+  }
+  location.reload();
+});
+
+document.getElementById("tester").addEventListener("click", async () => {
+  const r = await fetch("/api/push/test", { method: "POST" });
+  const d = await r.json();
+  etat.textContent = r.ok ? `Test envoyé à ${d.envoyes} appareil(s)${d.echecs ? `, ${d.echecs} échec(s)` : ""}.` : (d.detail || "Erreur");
+});
+
+rafraichir();
+</script>
+{% endblock %}

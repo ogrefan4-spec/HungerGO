@@ -1,0 +1,19 @@
+# Service systemd pour lancer HungerGO au démarrage du Raspberry Pi.
+# Installation : voir README, section « Installer sur le Raspberry Pi ».
+# Remplace UTILISATEUR par ton nom d'utilisateur sur le Pi (ex. pi).
+[Unit]
+Description=HungerGO - menus adaptés à tes besoins
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=UTILISATEUR
+WorkingDirectory=/home/UTILISATEUR/HungerGO
+ExecStart=/home/UTILISATEUR/HungerGO/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
+Restart=on-failure
+RestartSec=5
+# Adresse de contact transmise aux services de notification (mets la tienne si tu veux)
+Environment=HUNGERGO_CONTACT=mailto:hungergo@example.com
+
+[Install]
+WantedBy=multi-user.target

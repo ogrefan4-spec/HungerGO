@@ -1,15 +1,18 @@
 """HungerGO : application web de menus adaptés à vos besoins nutritionnels."""
+import asyncio
+import os
+import re
 import sqlite3
 from contextlib import asynccontextmanager
 from datetime import date, timedelta
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import db, menu as mn, recettes, stock as stk
+from . import db, menu as mn, notifications as notif, recettes, stock as stk
 from .nutrition import ACTIVITES, NOMS_REPAS, OBJECTIFS, REGIMES, Profil, calculer_besoins
 
 BASE = Path(__file__).resolve().parent
@@ -20,7 +23,12 @@ async def lifespan(_app):
     conn = db.connect()
     db.init_db(conn)
     conn.close()
+    tache = None
+    if os.environ.get("HUNGERGO_PLANIFICATEUR", "1") != "0":
+        tache = asyncio.create_task(notif.boucle_planificateur())
     yield
+    if tache:
+        tache.cancel()
 
 
 app = FastAPI(title="HungerGO", lifespan=lifespan)
@@ -294,3 +302,77 @@ def api_besoins(conn=Depends(get_conn)):
     if profil is None:
         raise HTTPException(404, "Aucun profil enregistré")
     return JSONResponse(calculer_besoins(profil).to_dict())
+
+
+# --- PWA et notifications ------------------------------------------------------
+
+@app.get("/manifest.webmanifest")
+def manifeste():
+    return JSONResponse({
+        "name": "HungerGO",
+        "short_name": "HungerGO",
+        "description": "Ton menu du jour adapté à tes besoins nutritionnels",
+        "start_url": "/",
+        "scope": "/",
+        "display": "standalone",
+        "background_color": "#f6f7f4",
+        "theme_color": "#2f8f5b",
+        "lang": "fr",
+        "icons": [
+            {"src": "/static/icons/icone-192.png", "sizes": "192x192", "type": "image/png"},
+            {"src": "/static/icons/icone-512.png", "sizes": "512x512", "type": "image/png"},
+            {"src": "/static/icons/icone-maskable-512.png", "sizes": "512x512", "type": "image/png",
+             "purpose": "maskable"},
+        ],
+    }, media_type="application/manifest+json")
+
+
+@app.get("/sw.js")
+def service_worker():
+    # Servi à la racine pour contrôler toute l'appli
+    return FileResponse(BASE / "static" / "sw.js", media_type="text/javascript",
+                        headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/notifications", response_class=HTMLResponse)
+def notifications_page(request: Request, conn=Depends(get_conn)):
+    return page(request, "notifications.html", reglages=notif.lire_reglages(conn),
+                abonnements=notif.lister_abonnements(conn), enregistre=request.query_params.get("ok"))
+
+
+@app.post("/notifications")
+def notifications_reglages(heure: str = Form(...), actif: str | None = Form(None), conn=Depends(get_conn)):
+    if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", heure):
+        raise HTTPException(422, "Heure invalide")
+    notif.ecrire_reglages(conn, actif is not None, heure)
+    return RedirectResponse("/notifications?ok=1", status_code=303)
+
+
+@app.get("/api/push/cle")
+def push_cle():
+    return {"cle": notif.cle_publique()}
+
+
+@app.post("/api/push/abonnement")
+async def push_abonnement(request: Request, conn=Depends(get_conn)):
+    corps = await request.json()
+    try:
+        notif.enregistrer_abonnement(conn, corps.get("abonnement") or {}, str(corps.get("appareil", "")))
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    return {"ok": True}
+
+
+@app.post("/api/push/desabonnement")
+async def push_desabonnement(request: Request, conn=Depends(get_conn)):
+    corps = await request.json()
+    notif.supprimer_abonnement(conn, str(corps.get("endpoint", "")))
+    return {"ok": True}
+
+
+@app.post("/api/push/test")
+def push_test(conn=Depends(get_conn)):
+    message = notif.contenu_menu(conn, date.today().isoformat())
+    if message is None:
+        raise HTTPException(404, "Aucun profil enregistré")
+    return notif.envoyer(conn, message)

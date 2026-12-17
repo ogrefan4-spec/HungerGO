@@ -49,6 +49,18 @@ CREATE TABLE IF NOT EXISTS menus (
     version INTEGER NOT NULL DEFAULT 0,
     cuisine INTEGER NOT NULL DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS reglages_notif (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    actif INTEGER NOT NULL DEFAULT 1,
+    heure TEXT NOT NULL DEFAULT '07:30',  -- HH:MM, heure locale du serveur
+    dernier_envoi TEXT                    -- date ISO du dernier envoi automatique
+);
+CREATE TABLE IF NOT EXISTS abonnements (
+    endpoint TEXT PRIMARY KEY,
+    donnees TEXT NOT NULL,
+    appareil TEXT NOT NULL DEFAULT '',
+    cree_le TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+);
 CREATE TABLE IF NOT EXISTS recette_ingredients (
     recette_id INTEGER NOT NULL REFERENCES recettes(id) ON DELETE CASCADE,
     ingredient_id INTEGER NOT NULL REFERENCES ingredients(id),

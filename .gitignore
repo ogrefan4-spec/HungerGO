@@ -5,3 +5,4 @@ venv/
 data/*.db
 data/ciqual_brut/
 .pytest_cache/
+data/vapid_prive.pem

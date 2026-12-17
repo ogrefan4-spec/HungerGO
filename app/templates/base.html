@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titre %}HungerGO{% endblock %}</title>
   <link rel="stylesheet" href="/static/style.css">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#2f8f5b">
+  <link rel="icon" href="/static/icons/icone-192.png">
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="HungerGO">
 </head>
 <body>
   <header>
@@ -16,8 +22,13 @@
       <a href="/recettes">Recettes</a>
       <a href="/besoins">Besoins</a>
       <a href="/profil">Profil</a>
+      <a href="/notifications">Notifications</a>
     </nav>
   </header>
   <main>{% block contenu %}{% endblock %}</main>
+  <script>
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+  </script>
+  {% block scripts %}{% endblock %}
 </body>
 </html>

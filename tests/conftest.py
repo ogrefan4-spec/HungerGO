@@ -1,5 +1,14 @@
 import os
+
 import pytest
+
+os.environ["HUNGERGO_PLANIFICATEUR"] = "0"  # pas de tâche de fond pendant les tests
+
+
+@pytest.fixture(autouse=True)
+def cle_vapid_temporaire(tmp_path, monkeypatch):
+    from app import notifications
+    monkeypatch.setattr(notifications, "CLE_PRIVEE", tmp_path / "vapid_prive.pem")
 
 
 @pytest.fixture
